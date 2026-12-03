@@ -85,7 +85,7 @@ h1,h2,h3,p{margin:0}
 .lbl{font-weight:700;font-size:15px;margin:24px 0 10px;display:flex;align-items:center;gap:8px}
 .lbl i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--rasp);color:var(--onR);display:grid;place-items:center;font-size:13px}
 .days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.day{aspect-ratio:3/4;border:2px solid var(--line);border-radius:999px;background:transparent;color:inherit;cursor:pointer;display:grid;place-content:center;gap:0;font:600 12px Quicksand,sans-serif;text-transform:capitalize;padding:0}
+.day{min-height:78px;border:2px solid var(--line);border-radius:999px;background:transparent;color:inherit;cursor:pointer;display:grid;place-content:center;gap:0;font:600 12px Quicksand,sans-serif;text-transform:capitalize;padding:0}
 .day b{font-size:24px;line-height:1.1}
 .day:hover:not(:disabled){border-color:var(--rasp)}
 .day:disabled{opacity:.35;cursor:not-allowed}
@@ -119,13 +119,14 @@ footer{text-align:center;margin-top:34px}
 footer .script{font:400 30px Parisienne,cursive;color:var(--rasp)}
 .doubt{display:inline-flex;align-items:center;gap:8px;margin-top:10px;color:var(--ink);font-weight:700;text-decoration:none;border-bottom:2px solid var(--pink);padding-bottom:2px}
 .doubt svg{width:18px;height:18px;color:var(--wa)}
-.fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;background:var(--wa);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.2);z-index:10}
+.fab{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;background:var(--wa);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.2);z-index:10}
 .fab svg{width:30px;height:30px}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .heart{animation:float 3.5s ease-in-out infinite;transform-box:fill-box}
 .heart.b{animation-delay:-1.7s}
 @media(prefers-reduced-motion:reduce){.heart{animation:none}.btn{transition:none}}
-@media(max-width:380px){.days{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.days{gap:6px}.day{font-size:11px;min-height:72px}.day b{font-size:21px}}
+@media(max-width:300px){.days{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
