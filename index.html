@@ -94,7 +94,10 @@ h1,h2,h3,p{margin:0}
 .day[aria-pressed=true],.slot[aria-pressed=true]{background:var(--rasp);border-color:var(--rasp);color:var(--onR)}
 .slots{display:flex;flex-wrap:wrap;gap:8px}
 .slot{min-height:46px;padding:0 20px;border:2px solid var(--line);border-radius:999px;background:transparent;color:inherit;font:700 15px Quicksand,sans-serif;cursor:pointer;white-space:nowrap}
-.slot:hover{border-color:var(--rasp)}
+.slot:hover:not(:disabled){border-color:var(--rasp)}
+.slot.taken{cursor:not-allowed;display:inline-flex;align-items:center;gap:8px;color:var(--soft);background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--line) 55%,transparent) 6px 8px);border-style:dashed}
+.slot.taken s{text-decoration-thickness:2px;text-decoration-color:var(--rasp)}
+.slot.taken small{font-size:12px;font-weight:700;color:var(--rasp);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
 .day:focus-visible,.slot:focus-visible,.btn:focus-visible,.fab:focus-visible{outline:3px solid var(--rasp);outline-offset:3px}
 .hint{font-size:14px;color:var(--soft);margin-top:8px}
 input{font:16px Quicksand,sans-serif;color:var(--ink);background:var(--bg);border:2px solid transparent;border-radius:999px;padding:13px 20px;width:100%}
@@ -297,6 +300,10 @@ const AVAIL = [
   {date:"2026-12-17", hours:H},
   {date:"2026-12-18", hours:H}
 ];
+// Horas ya reservadas: aparecen tachadas con "Ocupado" y no se pueden elegir
+const TAKEN = {
+  "2026-12-14": ["18:00"]
+};
 /* ================================================= */
 
 const $ = id => document.getElementById(id);
@@ -358,22 +365,28 @@ document.querySelectorAll(".waDoubt").forEach(a => a.href = waLink(DOUBT_MSG));
 $("phoneTxt").textContent = "+" + WA_NUMBER.replace(/^(\d{2})(\d)(\d{4})(\d{4})$/,"$1 $2 $3 $4");
 $("svcN").textContent = SERVICE.name; $("svcD").textContent = SERVICE.desc;
 
+const isTaken = (x,h) => (TAKEN[x.date]||[]).includes(h);
+const freeHours = x => x.hours.filter(h=>!isTaken(x,h));
+const isFull = x => !freeHours(x).length;
 function renderDays(){
   if(!days.some(x=>!isPast(x))){ $("days").style.display="block"; $("days").innerHTML=`<p class="hint">Pronto nuevas fechas. Escríbele a Angélica por WhatsApp 💗</p>`; return; }
-  $("days").innerHTML = days.map((x,i)=>`<button type="button" class="day" data-i="${i}" aria-pressed="${st.day===i}" ${isPast(x)?"disabled":""} aria-label="${esc(fmtDay(x.d))}"><span>${esc(short(x.d))}</span><b>${x.d.getDate()}</b><span>${esc(x.d.toLocaleDateString("es-CL",{month:"short"}).replace(".",""))}</span></button>`).join("");
+  $("days").innerHTML = days.map((x,i)=>`<button type="button" class="day" data-i="${i}" aria-pressed="${st.day===i}" ${isPast(x)||isFull(x)?"disabled":""} aria-label="${esc(fmtDay(x.d))}${isFull(x)?", completo":""}"><span>${esc(short(x.d))}</span><b>${x.d.getDate()}</b><span>${esc(x.d.toLocaleDateString("es-CL",{month:"short"}).replace(".",""))}</span></button>`).join("");
 }
 $("days").addEventListener("click", e => {
   const b = e.target.closest(".day"); if(!b||b.disabled) return;
-  st.day = +b.dataset.i; const hs = days[st.day].hours; st.hour = hs.length===1?hs[0]:null;
+  st.day = +b.dataset.i; const hs = freeHours(days[st.day]); st.hour = hs.length===1?hs[0]:null;
   renderDays(); renderSlots(); update();
 });
 function renderSlots(){
   if(st.day==null){ $("slots").innerHTML=""; $("slotHint").textContent="Primero elige un día ✨"; return; }
-  $("slots").innerHTML = days[st.day].hours.map(h=>`<button type="button" class="slot" data-h="${esc(h)}" aria-pressed="${st.hour===h}">${esc(h)}</button>`).join("");
+  const x = days[st.day];
+  $("slots").innerHTML = x.hours.map(h=> isTaken(x,h)
+    ? `<button type="button" class="slot taken" disabled aria-label="${esc(h)}, ocupado"><s>${esc(h)}</s><small>Ocupado</small></button>`
+    : `<button type="button" class="slot" data-h="${esc(h)}" aria-pressed="${st.hour===h}">${esc(h)}</button>`).join("");
   $("slotHint").textContent = "";
 }
 $("slots").addEventListener("click", e => {
-  const b = e.target.closest(".slot"); if(!b) return;
+  const b = e.target.closest(".slot"); if(!b||b.disabled) return;
   st.hour = b.dataset.h; renderSlots(); update();
 });
 function message(){
