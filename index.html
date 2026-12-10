@@ -86,7 +86,7 @@ h1,h2,h3,p{margin:0}
 .svc span{font-size:14px;color:var(--soft)}
 .lbl{font-weight:700;font-size:15px;margin:24px 0 10px;display:flex;align-items:center;gap:8px}
 .lbl i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--rasp);color:var(--onR);display:grid;place-items:center;font-size:13px}
-.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.days{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 .day{min-height:78px;border:2px solid var(--line);border-radius:999px;background:transparent;color:inherit;cursor:pointer;display:grid;place-content:center;gap:0;font:600 12px Quicksand,sans-serif;text-transform:capitalize;padding:0}
 .day b{font-size:24px;line-height:1.1}
 .day:hover:not(:disabled){border-color:var(--rasp)}
@@ -131,7 +131,7 @@ footer .script{font:600 clamp(30px,5vw,38px)/1.15 'Dancing Script',cursive;color
 .heart.b{animation-delay:-1.7s}
 @media(prefers-reduced-motion:reduce){.heart{animation:none}.btn{transition:none}}
 @media(max-width:420px){.days{gap:6px}.day{font-size:11px;min-height:72px}.day b{font-size:21px}}
-@media(max-width:300px){.days{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:300px){.days{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .wrap{position:relative;z-index:1}
 .wm{position:fixed;left:50%;top:50%;width:min(86vw,760px);height:auto;transform:translate(-50%,-50%);opacity:.09;z-index:0;pointer-events:none;user-select:none}
@@ -294,6 +294,7 @@ const PLANS = [
 ];
 const H = ["18:00","20:00"];   // horas de cada día
 const AVAIL = [
+  {date:"2026-12-12", hours:["15:00"]},   // sábado agendado por fuera de la página
   {date:"2026-12-14", hours:H},
   {date:"2026-12-15", hours:H},
   {date:"2026-12-16", hours:H},
@@ -302,6 +303,7 @@ const AVAIL = [
 ];
 // Horas ya reservadas: aparecen tachadas con "Ocupado" y no se pueden elegir
 const TAKEN = {
+  "2026-12-12": ["15:00"],
   "2026-12-14": ["18:00","20:00"],
   "2026-12-15": ["18:00"]
 };
